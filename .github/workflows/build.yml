@@ -18,6 +18,16 @@ jobs:
             sed -i 's/<appwidget-provider/<appwidget-provider android:targetCellWidth="4" android:targetCellHeight="2"/' "$f"
             echo "== $f =="; cat "$f"
           done
+      - name: Calligraphy app icon
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet --break-system-packages fonttools uharfbuzz
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/arefruqaa/ArefRuqaa-Bold.ttf" -o callig.ttf || true
+          if [ ! -s callig.ttf ] || [ $(stat -c%s callig.ttf) -lt 20000 ]; then
+            U=$(curl -fsSL "https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700" | grep -o 'https://[^)]*\.ttf' | head -1)
+            curl -fsSL "$U" -o callig.ttf
+          fi
+          python3 proj/tools/make_icon.py callig.ttf proj/app/src/main/res
       - name: Download Tiro Bangla font
         run: |
           mkdir -p proj/app/src/main/res/font
