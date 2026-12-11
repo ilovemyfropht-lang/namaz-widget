@@ -1,0 +1,35 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project
+        run: unzip -o project.zip -d proj
+      - name: Download Tiro Bangla font
+        run: |
+          mkdir -p proj/app/src/main/res/font
+          F=proj/app/src/main/res/font/tiro_bangla.ttf
+          curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/tirobangla/TiroBangla-Regular.ttf" -o $F || true
+          if [ ! -s $F ] || [ $(stat -c%s $F) -lt 50000 ]; then
+            U=$(curl -fsSL "https://fonts.googleapis.com/css2?family=Tiro+Bangla" | grep -o 'https://[^)]*\.ttf' | head -1)
+            curl -fsSL "$U" -o $F
+          fi
+          ls -l $F
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build
+        working-directory: proj
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: namaz-widget-apk
+          path: proj/app/build/outputs/apk/debug/app-debug.apk
