@@ -9,6 +9,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack project
         run: unzip -o project.zip -d proj
+      - name: Set widget size 4x2
+        run: |
+          for f in $(grep -rl "<appwidget-provider" proj/app/src/main/res/xml); do
+            sed -i -E 's/android:targetCell(Width|Height)="[^"]*"//g' "$f"
+            sed -i -E 's/android:minWidth="[^"]*"/android:minWidth="250dp"/' "$f"
+            sed -i -E 's/android:minHeight="[^"]*"/android:minHeight="110dp"/' "$f"
+            sed -i 's/<appwidget-provider/<appwidget-provider android:targetCellWidth="4" android:targetCellHeight="2"/' "$f"
+            echo "== $f =="; cat "$f"
+          done
       - name: Download Tiro Bangla font
         run: |
           mkdir -p proj/app/src/main/res/font
